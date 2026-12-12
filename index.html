@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ujian Ekosistem Kelas 5</title>
+<meta name="claude:search" content="Aplikasi ujian IPAS kelas 5 tentang ekosistem berisi 10 soal pilihan ganda literasi. Murid mengisi nama dan kelas, berpindah soal lewat tombol nomor, lalu mendapat nilai dan umpan balik. Sirene berbunyi bila murid meninggalkan layar ujian.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e4f1e6;--card:#fff;--ink:#17362b;--soft:#52695f;--leaf:#17734a;--on:#fff;--sun:#f6b93b;--line:#bcd5c4;--ok:#17734a;--no:#b3362b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f211a;--card:#183328;--ink:#e8f5ec;--soft:#a9c4b6;--leaf:#5fd095;--on:#082016;--line:#355547;--ok:#5fd095;--no:#ff8d80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f211a;--card:#183328;--ink:#e8f5ec;--soft:#a9c4b6;--leaf:#5fd095;--on:#082016;--line:#355547;--ok:#5fd095;--no:#ff8d80}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;line-height:1.2;margin:0 0 10px}
+.card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:14px}
+.hero{border-bottom:10px solid var(--sun)}
+label{display:block;font-weight:800;margin-top:12px}
+input{width:100%;font:inherit;padding:11px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);user-select:text;-webkit-user-select:text}
+button{font:800 16px Nunito,system-ui,sans-serif;border:2px solid var(--leaf);background:var(--leaf);color:var(--on);border-radius:12px;padding:11px 18px;cursor:pointer}
+button.alt{background:transparent;color:var(--leaf)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.nav button{background:transparent;color:var(--ink);border-color:var(--line);padding:8px 0}
+.nav button.done{background:var(--leaf);color:var(--on);border-color:var(--leaf)}
+.nav button.cur{border:4px solid var(--sun)}
+.opt{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border-color:var(--line);font-weight:700;margin-top:10px}
+.opt.sel{border-color:var(--leaf);box-shadow:inset 0 0 0 2px var(--leaf)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--line);padding:6px 9px;text-align:left}
+.score{font:600 72px Fredoka,system-ui,sans-serif;color:var(--leaf);line-height:1}
+.ok{color:var(--ok)}.no{color:var(--no)}small{color:var(--soft)}
+#alarm{position:fixed;inset:0;z-index:20;background:#a81f14;color:#fff;display:none;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+#alarm input{max-width:260px;background:#fff;color:#222;text-align:center}#alarm button{background:#fff;color:#a81f14;border-color:#fff;margin-top:10px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="alarm" role="alertdialog">
+<h1>🚨 Kamu meninggalkan ujian!</h1>
+<p>Angkat tangan dan panggil gurumu. Sirene hanya bisa dimatikan dengan PIN guru.</p>
+<input id="pin" type="password" inputmode="numeric" aria-label="PIN guru" placeholder="PIN guru"><br>
+<button id="unlock">Matikan sirene</button><p id="pinmsg"></p>
+</div>
+<script>
+const PIN='2026', KEY='ujian-ekosistem-v1';
+const table=(h,r)=>'<div class="scroll"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+// [soal, pilihan, kunci, indikator, pembahasan]
+const Q=[
+['Kolam A terkena sinar matahari. Tanaman airnya segar dan ikannya berenang tenang. Kolam B ditutup terpal gelap selama seminggu. Tanaman airnya pucat dan ikannya sering muncul ke permukaan. Penjelasan yang paling tepat untuk Kolam B adalah …',['Cahaya berkurang sehingga ikan sulit melihat makanan yang ada di dalam air','Air menjadi sejuk sehingga tanaman membuat oksigen lebih banyak dari biasanya','Cahaya berkurang sehingga fotosintesis menurun dan oksigen di air menipis','Tanaman menjadi pucat sehingga ikan kehilangan tempat bertelur di dasar kolam'],2,'Pengaruh abiotik terhadap biotik','Tanpa cukup cahaya, fotosintesis menurun sehingga oksigen berkurang.'],
+['Catatan Rani di kebun: “Cacing bergerak di tanah yang basah. Daun cabai berlubang. Air menetes dari keran.” Pengelompokan yang tepat adalah …',['Biotik: cacing dan daun cabai; abiotik: tanah dan air','Biotik: cacing dan air; abiotik: tanah dan daun cabai','Biotik: tanah dan daun cabai; abiotik: cacing dan air','Biotik: tanah dan air; abiotik: cacing dan daun cabai'],0,'Komponen biotik dan abiotik','Cacing dan daun cabai adalah bagian makhluk hidup; tanah dan air tak hidup.'],
+['Warga membendung sungai untuk membuat waduk pengairan sawah. Beberapa tahun kemudian, waduk itu dihuni ikan, katak, serangga, dan tumbuhan air. Pernyataan yang tepat tentang waduk tersebut adalah …',['Ekosistem alami karena di dalamnya hidup berbagai hewan dan tumbuhan air','Ekosistem alami karena airnya berasal dari sungai yang sudah lama mengalir','Ekosistem buatan karena ikan di dalamnya dapat ditangkap oleh warga sekitar','Ekosistem buatan karena terbentuk dari bendungan yang dibangun oleh manusia'],3,'Jenis-jenis ekosistem','Waduk terbentuk karena campur tangan manusia.'],
+['Anggrek menempel pada batang pohon mangga agar memperoleh cukup cahaya. Anggrek membuat makanannya sendiri, dan pohon mangga tetap tumbuh sehat. Hubungan keduanya adalah …',['Mutualisme, karena anggrek dan pohon mangga sama-sama mendapat keuntungan','Komensalisme, karena anggrek diuntungkan dan pohon mangga tidak dirugikan','Parasitisme, karena anggrek mengambil makanan dari batang pohon mangga','Kompetisi, karena anggrek dan pohon mangga berebut tempat untuk tumbuh'],1,'Hubungan antarmakhluk hidup','Satu pihak untung, pihak lain tidak untung dan tidak rugi.'],
+['Di sawah, Budi melihat wereng mengisap batang padi. Seekor laba-laba menangkap wereng itu. Tidak lama kemudian, seekor burung memangsa laba-laba. Urutan aliran energi yang tepat adalah …',['Padi → wereng → laba-laba → burung','Burung → laba-laba → wereng → padi','Wereng → padi → laba-laba → burung','Padi → laba-laba → wereng → burung'],0,'Rantai makanan','Panah mengarah dari yang dimakan ke pemakannya.'],
+['Perhatikan data makanan di sebuah padang rumput.'+table(['Makhluk hidup','Makanannya'],[['Belalang, kelinci','Rumput'],['Katak','Belalang'],['Ular','Katak, kelinci'],['Elang','Ular, kelinci']])+'Jika banyak katak mati karena penyakit, akibat awal yang paling mungkin adalah …',['Belalang berkurang dan ular lebih banyak memakan rumput di padang','Belalang bertambah dan ular lebih banyak memangsa elang di padang','Belalang bertambah dan ular lebih banyak memangsa kelinci di padang','Belalang berkurang dan ular lebih banyak memangsa kelinci di padang'],2,'Jaring-jaring makanan','Pemangsa belalang berkurang, dan ular beralih memangsa kelinci.'],
+['Perhatikan data hasil pengamatan di sebuah desa.'+table(['Bulan','Burung hantu (ekor)','Tikus (ekor)','Hasil panen'],[['Januari',8,20,'Tinggi'],['Februari',5,35,'Sedang'],['Maret',2,60,'Rendah']])+'Kesimpulan yang paling tepat adalah …',['Tikus bertambah sehingga burung hantu berkurang karena kehabisan makanan','Burung hantu berkurang sehingga tikus bertambah dan banyak merusak padi','Padi berkurang sehingga tikus bertambah karena makanannya semakin banyak','Burung hantu berkurang sehingga padi bertambah dan menarik banyak tikus'],1,'Membaca data populasi','Berkurangnya pemangsa membuat tikus meningkat.'],
+['Siti mengisi dua kotak dengan daun kering. Kotak 1 diberi tanah kebun berisi cacing. Kotak 2 diberi tanah yang sudah dipanaskan sehingga makhluk hidup di dalamnya mati. Keduanya dijaga tetap lembap. Setelah empat minggu, daun di Kotak 1 hancur, sedangkan di Kotak 2 hampir utuh. Penjelasan yang tepat adalah …',['Daun di Kotak 1 hancur karena tanah kebun lebih berat dan menekan daun','Daun di Kotak 2 utuh karena tanah panas membuat daun menjadi segar kembali','Daun di Kotak 2 utuh karena pemanasan menambah jumlah pengurai di tanah','Daun di Kotak 1 hancur karena cacing dan mikroba menguraikan daun tersebut'],3,'Peran pengurai','Hanya Kotak 1 yang masih memiliki pengurai hidup.'],
+['Hutan bakau di sebuah pantai ditebang untuk dijadikan tambak. Setahun kemudian, garis pantai terkikis dan nelayan makin sulit memperoleh udang liar. Penjelasan yang paling tepat adalah …',['Air laut menjadi tawar sehingga pantai terkikis dan udang tidak dapat berenang','Tambak terlalu luas sehingga ombak berhenti dan udang berpindah ke daratan','Akar bakau hilang sehingga pantai terkikis dan anak udang kehilangan tempat hidup','Daun bakau tidak gugur sehingga pantai terkikis dan udang mendapat banyak makanan'],2,'Dampak kerusakan habitat','Akar bakau menahan tanah dan melindungi anak udang.'],
+['Air sungai di sebuah desa berbusa dan berbau. Banyak ikan mati. Warga diketahui membuang air sabun dan sampah langsung ke sungai. Tindakan yang paling tepat mengatasi penyebabnya adalah …',['Mengolah air limbah dan sampah rumah tangga agar tidak langsung masuk sungai','Menebar benih ikan baru setiap bulan dan memberi pakan tambahan di sungai','Memindahkan ikan yang masih hidup ke kolam warga yang airnya lebih bersih','Mengangkat ikan yang mati setiap pagi dan menaburkan pewangi di tepi sungai'],0,'Pelestarian ekosistem','Solusi ini menghentikan sumber pencemaran.']];
+
+const $=s=>document.querySelector(s), app=$('#app');
+const fresh=()=>({stage:'start',nama:'',kelas:'',ans:Array(10).fill(null),i:0,out:0,locked:false});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.ans)S=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let ac,osc,wail;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function siren(){audio();if(!ac||osc)return;const g=ac.createGain();g.gain.value=.5;osc=ac.createOscillator();osc.type='sawtooth';osc.connect(g);g.connect(ac.destination);let up=false;const sweep=()=>{up=!up;osc.frequency.linearRampToValueAtTime(up?1300:600,ac.currentTime+.45)};osc.frequency.setValueAtTime(600,ac.currentTime);osc.start();sweep();wail=setInterval(sweep,450)}
+function quiet(){clearInterval(wail);if(osc){osc.stop();osc=null}}
+function lock(){$('#alarm').style.display='block';siren();if(navigator.vibrate)navigator.vibrate([500,200,500])}
+function leave(){if(S.stage!=='exam'||S.locked)return;S.locked=true;S.out++;save();lock()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus())leave()},300));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)leave()});
+['contextmenu','copy','cut','paste'].forEach(n=>document.addEventListener(n,e=>{if(S.stage==='exam'&&e.target.tagName!=='INPUT')e.preventDefault()}));
+addEventListener('beforeunload',e=>{if(S.stage==='exam')e.preventDefault()});
+function full(){try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p)p.catch(()=>{})}catch(e){}}
+$('#unlock').onclick=()=>{if($('#pin').value!==PIN){$('#pinmsg').textContent='PIN salah.';audio();return}quiet();S.locked=false;save();$('#alarm').style.display='none';$('#pin').value='';$('#pinmsg').textContent='';full()};
+document.addEventListener('pointerdown',()=>{if(S.locked){audio();siren()}});
+
+function leaveExam(stage){S=fresh();S.stage=stage;save();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}render();scrollTo(0,0)}
+function goOut(){leaveExam('exit')}
+function askPin(text,label,fn){$('#ask').innerHTML='<label for="p3">'+text+'</label><input id="p3" type="password" inputmode="numeric"><span class="row"><button id="ry">'+label+'</button><button class="alt" id="rn">Batal</button></span><span class="no" id="e3"></span>';$('#p3').focus();$('#rn').onclick=()=>{$('#ask').textContent=''};$('#ry').onclick=()=>{if($('#p3').value!==PIN){$('#e3').textContent='PIN salah.';return}fn()}}
+function render(){
+if(S.stage==='start'){
+app.innerHTML='<div class="card hero"><h1>🌿 Ujian Ekosistem</h1><p>IPAS Kelas 5 · 10 soal pilihan ganda</p></div><div class="card"><h2>Sebelum mulai</h2><p>Tetaplah di layar ujian sampai selesai. Membuka aplikasi atau tab lain akan membunyikan sirene. Matikan notifikasi dan keraskan volume.</p><label for="nama">Nama lengkap</label><input id="nama" autocomplete="off"><label for="kelas">Kelas</label><input id="kelas" autocomplete="off" placeholder="Contoh: 5A"><p class="no" id="err"></p><div class="row"><button id="go">Mulai ujian</button><button class="alt" id="out">Keluar</button></div></div>';
+$('#out').onclick=()=>goOut();
+$('#go').onclick=()=>{const n=$('#nama').value.trim(),k=$('#kelas').value.trim();if(!n||!k){$('#err').textContent='Isi nama dan kelas dulu.';return}S=fresh();S.nama=n;S.kelas=k;audio();full();S.stage='exam';save();render()};
+}else if(S.stage==='exam'){
+const i=S.i,q=Q[i],n=S.ans.filter(a=>a!==null).length;
+app.innerHTML='<div class="card"><b>'+esc(S.nama)+'</b> · Kelas '+esc(S.kelas)+'<br><small>Terjawab '+n+' dari 10</small><div class="nav">'+Q.map((_,k)=>'<button data-n="'+k+'" class="'+(S.ans[k]!==null?'done ':'')+(k===i?'cur':'')+'" aria-label="Soal '+(k+1)+'">'+(k+1)+'</button>').join('')+'</div></div><div class="card"><h2>Soal '+(i+1)+'</h2><div>'+q[0]+'</div>'+q[1].map((o,k)=>'<button class="opt'+(S.ans[i]===k?' sel':'')+'" data-o="'+k+'" aria-pressed="'+(S.ans[i]===k)+'">'+'ABCD'[k]+'. '+o+'</button>').join('')+'<div class="row"><button class="alt" id="prev"'+(i?'':' disabled')+'>Sebelumnya</button>'+(i<9?'<button id="next">Berikutnya</button>':'')+'<button id="end">Selesai</button></div><p id="ask" role="status"></p><div class="row"><button class="alt" id="rst">Reset ujian</button><button class="alt" id="quit">Keluar ujian</button></div></div>';
+$('#quit').onclick=()=>askPin('Keluar membatalkan ujian dan menghapus semua jawaban. Panggil gurumu untuk memasukkan PIN.','Keluar dari ujian',goOut);
+$('#rst').onclick=()=>askPin('Reset menghapus nama dan semua jawaban. Masukkan PIN guru.','Hapus dan mulai lagi',()=>leaveExam('start'));
+app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.i=+b.dataset.n;save();render()});
+app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.ans[i]=+b.dataset.o;save();render()});
+$('#prev').onclick=()=>{S.i--;save();render()};
+if($('#next'))$('#next').onclick=()=>{S.i++;save();render()};
+$('#end').onclick=()=>{const kosong=S.ans.map((a,k)=>a===null?k+1:0).filter(x=>x);if(kosong.length){$('#ask').textContent='Belum dijawab: nomor '+kosong.join(', ')+'.';return}$('#ask').innerHTML='Yakin sudah selesai? <button id="yes">Ya, lihat nilai</button>';$('#yes').onclick=()=>{S.stage='result';save();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}render();scrollTo(0,0)}};
+}else if(S.stage==='exit'){
+app.innerHTML='<div class="card hero"><h1>Kamu sudah keluar</h1><p>Ujian tidak dilanjutkan. Sekarang kamu boleh menutup halaman ini.</p><button class="alt" id="back">Kembali ke halaman awal</button></div>';
+$('#back').onclick=()=>leaveExam('start');
+}else{
+const benar=Q.filter((q,k)=>S.ans[k]===q[2]).length,v=benar*10,ulang=Q.filter((q,k)=>S.ans[k]!==q[2]).map(q=>q[3]);
+const msg=v>=90?'Luar biasa! Kamu sudah sangat memahami ekosistem.':v>=70?'Bagus! Pemahamanmu sudah baik. Pelajari lagi bagian yang masih keliru.':v>=50?'Kamu sudah berusaha. Baca lagi materinya, lalu coba pahami sebab dan akibatnya.':'Jangan menyerah. Pelajari lagi materinya bersama guru atau teman, kamu pasti bisa.';
+app.innerHTML='<div class="card hero"><h2>'+esc(S.nama)+' · Kelas '+esc(S.kelas)+'</h2><div class="score">'+v+'</div><p>Benar '+benar+', salah '+(10-benar)+'. Keluar dari layar ujian: '+S.out+' kali.</p><p><b>'+msg+'</b></p>'+(ulang.length?'<p>Pelajari lagi: '+ulang.join(', ')+'.</p>':'')+'</div>'+Q.map((q,k)=>{const b=S.ans[k]===q[2];return '<div class="card"><b class="'+(b?'ok':'no')+'">Soal '+(k+1)+': '+(b?'✔ Benar':'✘ Belum tepat')+'</b><div>'+q[0]+'</div><p>Jawabanmu: '+'ABCD'[S.ans[k]]+'. '+q[1][S.ans[k]]+(b?'':'<br><b>Jawaban tepat: '+'ABCD'[q[2]]+'. '+q[1][q[2]]+'</b>')+'</p><small>'+q[4]+'</small></div>'}).join('')+'<div class="card"><label for="p2">PIN guru untuk murid berikutnya</label><input id="p2" type="password" inputmode="numeric"><div class="row"><button id="reset">Reset untuk murid berikutnya</button></div><p class="no" id="e2"></p></div>';
+$('#reset').onclick=()=>{if($('#p2').value!==PIN){$('#e2').textContent='PIN salah.';return}S=fresh();save();render();scrollTo(0,0)};
+}}
+render();
+if(S.locked)lock();
+</script>
+</body>
+</html>
